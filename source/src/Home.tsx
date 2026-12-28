@@ -22,6 +22,8 @@ import {
 
 const API_URL = import.meta.env.VITE_CYRADUCT_API_URL || "https://api.cyraduct.com";
 const GITHUB_URL = "https://github.com/raheem-verisigil/cyraduct";
+const START_URL = `${API_URL}/start`;
+const PLUGIN_DOCS_URL = `${GITHUB_URL}/blob/main/docs/AGENT_PLUGIN.md`;
 const ANALYTICS_URL = `${API_URL}/api/analytics/events`;
 
 type Attribution = { utm_source?: string; utm_medium?: string; utm_campaign?: string; utm_content?: string; landing_path?: string };
@@ -109,6 +111,12 @@ const audiencePaths = [
   { label: "Procurement systems", detail: "Map the adapter and sink boundary", audience: "procurement_systems", destination: "developers", href: "#developers", cta: "View integration path", icon: Network },
   { label: "Security & assurance", detail: "Verify receipts and refusal behavior", audience: "security_assurance", destination: "verify", href: "#verify", cta: "Run the verification lab", icon: LockKeyhole },
   { label: "Partners & researchers", detail: "Explore an open design-partner path", audience: "partners_research", destination: "partners", href: "#partners", cta: "Start async outreach", icon: Code2 },
+];
+
+const pluginSteps = [
+  ["01", "Your agent asks", "Before a payment, a change to bank details, a deletion or a deployment, the agent sends the exact action to Cyraduct."],
+  ["02", "You decide", "A named person opens the approval page, reads what the agent wants to do, and approves or refuses it."],
+  ["03", "It gets one answer", "An approval works once, for 30 minutes, and only for that exact action. If the amount or the account changes, the answer is no."],
 ];
 
 export default function Home() {
@@ -290,6 +298,7 @@ export default function Home() {
     }
   };
 
+  const trackStart = (source: string) => trackEvent("technical_asset_click", { asset: "start_free", source_section: source }, attribution);
   const resultSummary = summarizeConformance(result);
 
   return (
@@ -299,18 +308,19 @@ export default function Home() {
           <a href="#top" className="flex items-center gap-3 font-semibold tracking-tight">
             <img src="/logo-mark.png" alt="Cyraduct" className="h-8 w-auto" /><span className="text-lg">Cyraduct</span>
           </a>
-          <nav className="hidden items-center gap-6 text-sm text-slate-300 md:flex">
+          <nav className="hidden items-center gap-4 whitespace-nowrap text-sm text-slate-300 lg:flex">
+            <a href="#plugin" className="nav-link">Agent plugin</a>
             <a href="#finance" className="nav-link">Finance Guard</a>
             <a href="#model" className="nav-link">How it works</a>
             <a href="#verify" className="nav-link">Verify</a>
-            <a href="#status" className="nav-link">Status</a>
+            <a href="#status" className="nav-link hidden xl:inline">Status</a>
             <a href="#tiers" className="nav-link">Deployment</a>
-            <a href="#retention" className="nav-link">Why it sticks</a>
+            <a href="#retention" className="nav-link hidden xl:inline">Why it sticks</a>
             <a href="#partners" className="nav-link">Partners</a>
-            <a href="#developers" className="nav-link">Developers</a>
+            <a href="#developers" className="nav-link hidden xl:inline">Developers</a>
             <a href={GITHUB_URL} target="_blank" rel="noreferrer" className="nav-link inline-flex items-center gap-1">GitHub <ExternalLink size={12} /></a>
           </nav>
-          <a href="#finance" className="hidden rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-cyan-100 sm:inline-flex">See Finance Guard</a>
+          <a href={START_URL} onClick={() => trackStart("header")} className="inline-flex shrink-0 rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-cyan-100">Start free</a>
         </div>
       </header>
 
@@ -342,7 +352,8 @@ export default function Home() {
                 When an AI agent or finance workflow wants to act, Cyraduct makes the required evidence verifiable before another system relies on it — with signed receipts, bounded expiry, independent revocation, and enforceable verification.
               </p>
               <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-                <a href="#finance" className="cta-primary">Protect a financial action <ArrowRight size={17} /></a>
+                <a href={START_URL} onClick={() => trackStart("hero")} className="cta-primary">Start free <ArrowRight size={17} /></a>
+                <a href="#finance" className="cta-secondary">Protect a financial action</a>
                 <a href={GITHUB_URL} target="_blank" rel="noreferrer" className="cta-secondary">Read the protocol <Github size={17} /></a>
               </div>
               <div className="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-400">
@@ -378,6 +389,21 @@ export default function Home() {
                 {audiencePaths.map(({ label, detail, audience, destination, href, cta, icon: Icon }) => <a key={label} href={href} onClick={() => trackEvent("audience_route_click", { audience, destination }, attribution)} className="audience-link group"><Icon size={17} className="mt-0.5 shrink-0 text-cyan-300" /><span><strong>{label}</strong><small>{detail}</small><em>{cta} <ArrowRight size={12} /></em></span></a>)}
               </div>
             </div>
+          </div>
+        </section>
+
+        <section id="plugin" className="section-shell border-b border-white/10">
+          <div className="site-container">
+            <SectionIntro kicker="Agent plugin · live" title="Make your AI agent ask before it acts." text="Connect Cyraduct to an agent that supports the Model Context Protocol. When it reaches an action that matters, it asks a named person first, and the decision becomes a signed receipt." />
+            <div className="mt-12 grid gap-4 lg:grid-cols-3">
+              {pluginSteps.map(([number, title, text]) => <div key={number} className="dark-card p-6"><div className="font-mono text-xs text-cyan-300">{number}</div><h3 className="mt-5 text-lg font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-400">{text}</p></div>)}
+            </div>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <a href={START_URL} onClick={() => trackStart("plugin")} className="cta-primary">Get your free keys <ArrowRight size={17} /></a>
+              <a href={PLUGIN_DOCS_URL} target="_blank" rel="noreferrer" onClick={() => trackEvent("technical_asset_click", { asset: "plugin_docs", source_section: "plugin" }, attribution)} className="cta-secondary">Read the plugin guide <ExternalLink size={16} /></a>
+              <a href="#partner-form" onClick={() => { setPartnerForm((current) => ({ ...current, partner_type: "AI Platform" })); trackEvent("audience_route_click", { audience: "plugin_partner", destination: "partners" }, attribution); }} className="cta-secondary">Add it to your product</a>
+            </div>
+            <p className="mt-6 max-w-3xl text-sm leading-6 text-slate-400">The free trial is for made-up data and covers about 100 approvals a month. No card needed. The plugin tells the agent whether it may go ahead. To stop an agent that ignores the answer, the system that carries out the action must check the receipt too.</p>
           </div>
         </section>
 
@@ -587,7 +613,7 @@ export default function Home() {
             <div className="mt-10 grid gap-4 lg:grid-cols-3">
               {[{
                 title: "AI Platform Builders",
-                text: "Integrate CYRADUCT boundary verification into agent systems.",
+                text: "Add human approval and signed receipts to your agent, plugin or marketplace. Test it free, then build the integration with us.",
                 cta: "Become an integration partner",
                 type: "AI Platform",
                 icon: Network,
@@ -647,7 +673,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="border-t border-white/10 bg-[#07111f]"><div className="site-container flex flex-col gap-5 py-8 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between"><div className="flex items-center gap-3"><img src="/logo-mark.png" alt="Cyraduct" className="h-6 w-auto opacity-90" /><span><span className="font-semibold text-slate-300">Cyraduct</span> · open, vendor-neutral reliance and consequence-boundary protocol for AI agent actions.</span></div><div className="flex gap-5"><a href="#model" className="hover:text-slate-200">Protocol</a><a href="#verify" className="hover:text-slate-200">Verify</a><a href="mailto:hello@cyraduct.com" className="hover:text-slate-200">Contact</a><a href={GITHUB_URL} target="_blank" rel="noreferrer" className="hover:text-slate-200">GitHub</a></div></div></footer>
+      <footer className="border-t border-white/10 bg-[#07111f]"><div className="site-container flex flex-col gap-5 py-8 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between"><div className="flex items-center gap-3"><img src="/logo-mark.png" alt="Cyraduct" className="h-6 w-auto opacity-90" /><span><span className="font-semibold text-slate-300">Cyraduct</span> · open, vendor-neutral reliance and consequence-boundary protocol for AI agent actions.</span></div><div className="flex flex-wrap gap-5"><a href={START_URL} onClick={() => trackStart("footer")} className="hover:text-slate-200">Start free</a><a href="#model" className="hover:text-slate-200">Protocol</a><a href="#verify" className="hover:text-slate-200">Verify</a><a href="mailto:hello@cyraduct.com" className="hover:text-slate-200">Contact</a><a href={GITHUB_URL} target="_blank" rel="noreferrer" className="hover:text-slate-200">GitHub</a></div></div></footer>
     </div>
   );
 }
